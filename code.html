@@ -1,0 +1,546 @@
+
+<!-- ============================================================
+     SECTION: STYLES
+     ============================================================ -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);color:var(--color-text-primary)}
+.app{display:grid;grid-template-columns:200px 1fr 220px;gap:12px;padding:12px;min-height:560px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;display:flex;flex-direction:column}
+.card-head{padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase}
+.card-body{padding:12px;flex:1;overflow-y:auto}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 8px;text-align:center}
+.stat-num{font-size:22px;font-weight:500;line-height:1}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+
+.phase-wrap{padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.phase-bar-bg{height:4px;background:var(--color-background-secondary);border-radius:4px;margin:6px 0}
+.phase-bar{height:4px;border-radius:4px;background:#378ADD;transition:width .5s ease;width:0%}
+.phase-txt{font-size:12px;font-weight:500;color:#185FA5}
+
+.node-row{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:var(--border-radius-md);cursor:pointer;transition:background .1s}
+.node-row:hover{background:var(--color-background-secondary)}
+.node-row.sel{background:var(--color-background-info)}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot.safe{background:#1D9E75}
+.dot.coord{background:#378ADD}
+.dot.faulty{background:#E24B4A;animation:blink .7s infinite}
+.dot.suspect{background:#BA7517}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.nr-name{flex:1;font-size:13px}
+.badge{font-size:10px;padding:2px 6px;border-radius:var(--border-radius-md);font-weight:500}
+.badge.safe{background:#EAF3DE;color:#3B6D11}
+.badge.coord{background:#E6F1FB;color:#185FA5}
+.badge.faulty{background:#FCEBEB;color:#A32D2D}
+.badge.suspect{background:#FAEEDA;color:#854F0B}
+
+.center-wrap{display:flex;flex-direction:column;gap:12px}
+.canvas-card{position:relative;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+canvas{display:block}
+.overlay{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;color:var(--color-text-secondary);background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:4px 14px;white-space:nowrap;pointer-events:none}
+.tooltip-box{position:absolute;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;line-height:1.8;display:none;z-index:10;pointer-events:none;min-width:150px}
+.tt-head{font-weight:500;margin-bottom:4px;font-size:13px}
+.result-strip{display:none;padding:10px 14px;background:var(--color-background-success);border:0.5px solid var(--color-border-success);border-radius:var(--border-radius-md);font-size:13px;font-weight:500;color:var(--color-text-success)}
+
+.toolbar{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl-group{display:flex;align-items:center;gap:8px}
+.ctrl-label{font-size:12px;color:var(--color-text-secondary)}
+input[type=number]{width:64px;padding:5px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);text-align:center}
+input[type=range]{width:80px;accent-color:#378ADD}
+.divider{width:1px;height:20px;background:var(--color-border-tertiary)}
+button{padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:12px;font-weight:500;cursor:pointer;transition:background .1s}
+button:hover{background:var(--color-background-secondary)}
+button:disabled{opacity:.35;cursor:default}
+button.danger{border-color:#F09595;color:#A32D2D}
+button.danger:hover{background:#FCEBEB}
+button.action{border-color:#85B7EB;color:#185FA5}
+button.action:hover{background:#E6F1FB}
+button.success{border-color:#C0DD97;color:#3B6D11}
+button.success:hover{background:#EAF3DE}
+
+.legend{display:flex;gap:12px;align-items:center;margin-left:auto}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+
+.algo-block{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;margin-bottom:10px}
+.algo-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.algo-step{display:flex;gap:8px;font-size:12px;line-height:1.6;margin-bottom:4px}
+.step-n{color:#378ADD;font-weight:500;min-width:18px}
+.step-t{color:var(--color-text-secondary)}
+
+.log-entry{font-size:12px;line-height:1.7;padding:3px 0 3px 8px;border-left:2px solid transparent;margin-bottom:2px}
+.log-entry.info{border-color:#85B7EB;color:var(--color-text-primary)}
+.log-entry.warn{border-color:#EF9F27;color:#854F0B}
+.log-entry.error{border-color:#E24B4A;color:#A32D2D}
+.log-entry.ok{border-color:#97C459;color:#3B6D11}
+.log-ts{color:var(--color-text-tertiary);font-size:11px;margin-right:5px}
+
+.mtbl-wrap{overflow-x:auto;margin-top:8px}
+.mtbl{border-collapse:collapse;font-size:11px;width:100%}
+.mtbl th,.mtbl td{padding:3px 6px;border:0.5px solid var(--color-border-tertiary);text-align:center}
+.mtbl th{background:var(--color-background-secondary);color:var(--color-text-secondary);font-weight:500}
+.mtbl td.ok{color:#3B6D11}.mtbl td.bad{color:#A32D2D}.mtbl td.self{color:var(--color-text-tertiary)}.mtbl td.conf{background:#FAEEDA;color:#854F0B}
+</style>
+
+<!-- ============================================================
+     SECTION: HTML LAYOUT
+     ============================================================ -->
+<div class="app" id="app">
+
+  <!-- Left panel: Node registry -->
+  <div class="card" id="leftPanel">
+    <div class="card-head">Node registry</div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-num" id="sTotal" style="color:#378ADD">—</div><div class="stat-lbl">Total</div></div>
+      <div class="stat"><div class="stat-num" id="sFaulty" style="color:#E24B4A">—</div><div class="stat-lbl">Faulty</div></div>
+      <div class="stat"><div class="stat-num" id="sSafe" style="color:#1D9E75">—</div><div class="stat-lbl">Safe</div></div>
+      <div class="stat"><div class="stat-num" id="sPhase" style="color:#BA7517">0</div><div class="stat-lbl">Phase</div></div>
+    </div>
+    <div class="phase-wrap">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px">Detection progress</div>
+      <div class="phase-bar-bg"><div class="phase-bar" id="pBar"></div></div>
+      <div class="phase-txt" id="pName">Idle</div>
+    </div>
+    <div class="card-body" id="nodeList"></div>
+  </div>
+
+  <!-- Center panel: Canvas + Toolbar -->
+  <div class="center-wrap">
+    <div class="canvas-card">
+      <canvas id="cv" width="500" height="360"></canvas>
+      <div class="overlay" id="overlay">Awaiting initialization</div>
+      <div class="tooltip-box" id="tt"><div class="tt-head" id="ttH"></div><div id="ttB"></div></div>
+      <div class="result-strip" id="result" style="position:absolute;bottom:10px;left:10px;right:10px"></div>
+    </div>
+    <div class="toolbar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Nodes</span>
+        <input type="number" id="nodeCount" value="7" min="4" max="16">
+        <button onclick="initNet()">Initialize</button>
+      </div>
+      <div class="divider"></div>
+      <button class="danger" id="btnF" onclick="injectFault()" disabled>Inject fault</button>
+      <button class="action" id="btnR" onclick="runAlgo()" disabled>Run Lamport</button>
+      <button class="success" id="btnRst" onclick="resetNet()" disabled>Reset</button>
+      <div class="divider"></div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Speed</span>
+        <input type="range" id="spd" min="1" max="5" value="3">
+      </div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:#378ADD"></div>Commander</div>
+        <div class="leg"><div class="leg-dot" style="background:#1D9E75"></div>Safe</div>
+        <div class="leg"><div class="leg-dot" style="background:#E24B4A"></div>Faulty</div>
+        <div class="leg"><div class="leg-dot" style="background:#BA7517"></div>Suspect</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel: Algorithm info + System log -->
+  <div class="card">
+    <div class="card-head">Algorithm</div>
+    <div class="card-body" style="border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div class="algo-block">
+        <div class="algo-title">Lamport's Byzantine generals</div>
+        <div class="algo-step"><div class="step-n">1</div><div class="step-t">Commander broadcasts value to all lieutenants</div></div>
+        <div class="algo-step"><div class="step-n">2</div><div class="step-t">Each lieutenant relays received values to peers</div></div>
+        <div class="algo-step"><div class="step-n">3</div><div class="step-t">Build n×n vote matrix from all messages</div></div>
+        <div class="algo-step"><div class="step-n">4</div><div class="step-t">Column majority vote flags inconsistent nodes</div></div>
+        <div class="algo-step"><div class="step-n">5</div><div class="step-t">Safe nodes agree on consensus value</div></div>
+      </div>
+      <div class="algo-block">
+        <div class="algo-title">Fault tolerance: n ≥ 3f + 1</div>
+        <div class="algo-step"><div class="step-n">✦</div><div class="step-t">Byzantine node sends conflicting values</div></div>
+        <div class="algo-step"><div class="step-n">✦</div><div class="step-t">Detected when column split &lt; 67% majority</div></div>
+      </div>
+      <div id="matrixWrap"></div>
+    </div>
+    <div class="card-head" style="border-top:0.5px solid var(--color-border-tertiary);border-bottom:0.5px solid var(--color-border-tertiary)">System log</div>
+    <div class="card-body" id="logPanel"><div id="logEl"></div></div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     SECTION: JAVASCRIPT
+     ============================================================ -->
+<script>
+
+/* ----------------------------------------------------------
+   SECTION: State Variables
+   ---------------------------------------------------------- */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let nodes=[], packets=[], running=false, selNode=null, phaseNum=0, rafId=null;
+
+/* ----------------------------------------------------------
+   SECTION: Canvas Sizing & Node Placement
+   ---------------------------------------------------------- */
+function resizeCv(){
+  const wrap = cv.parentElement;
+  cv.width = wrap.clientWidth;
+  cv.height = 360;
+  placeNodes();
+}
+
+function placeNodes(){
+  if(!nodes.length) return;
+  const cx=cv.width/2, cy=cv.height/2;
+  const r=Math.min(cx,cy)*0.72;
+  nodes.forEach((n,i)=>{
+    const a=2*Math.PI*i/nodes.length - Math.PI/2;
+    n.x=cx+r*Math.cos(a); n.y=cy+r*Math.sin(a);
+  });
+}
+
+/* ----------------------------------------------------------
+   SECTION: Network Initialization
+   ---------------------------------------------------------- */
+function initNet(){
+  if(running) return;
+  cancelAnimationFrame(rafId);
+  let cnt=parseInt(document.getElementById('nodeCount').value)||7;
+  cnt=Math.max(4,Math.min(16,cnt));
+  document.getElementById('nodeCount').value=cnt;
+  nodes=[]; packets=[]; selNode=null; phaseNum=0;
+  document.getElementById('matrixWrap').innerHTML='';
+  document.getElementById('result').style.display='none';
+  clearLog();
+  for(let i=0;i<cnt;i++)
+    nodes.push({id:i,x:0,y:0,state:i===0?'coord':'safe',value:Math.round(Math.random()),orig:i===0?'coord':'safe'});
+  resizeCv();
+  setPhase(0); updateList(); updateStats(); setBtns(true);
+  log('info','Network ready — '+cnt+' nodes, Node 0 = Commander');
+  log('info','Max tolerable faults: '+Math.floor(cnt/3));
+  log('info','Next: inject a fault, then run Lamport');
+  setOvl('Network initialized — inject a fault to begin');
+  rafId=requestAnimationFrame(loop);
+}
+
+/* ----------------------------------------------------------
+   SECTION: Fault Injection
+   ---------------------------------------------------------- */
+function injectFault(){
+  if(running) return;
+  const safe=nodes.filter(n=>n.state==='safe');
+  if(!safe.length){log('warn','No safe nodes to corrupt');return;}
+  const t=safe[Math.floor(Math.random()*safe.length)];
+  t.state='faulty'; t.value=-1;
+  log('error','Byzantine fault injected: Node '+t.id+' is now compromised');
+  log('warn','Node '+t.id+' will send conflicting values to peers');
+  updateList(); updateStats();
+  setOvl('Fault injected at Node '+t.id+' — run Lamport to detect');
+}
+
+/* ----------------------------------------------------------
+   SECTION: Network Reset
+   ---------------------------------------------------------- */
+function resetNet(){
+  if(running) return;
+  nodes.forEach(n=>{n.state=n.orig;n.value=Math.round(Math.random());});
+  packets=[]; phaseNum=0;
+  document.getElementById('matrixWrap').innerHTML='';
+  document.getElementById('result').style.display='none';
+  setPhase(0); updateList(); updateStats(); clearLog();
+  log('info','Network reset to clean state');
+  setOvl('Reset — inject a fault then run Lamport');
+}
+
+/* ----------------------------------------------------------
+   SECTION: Algorithm — Lamport Byzantine Agreement
+   Phase 1: Commander Broadcast
+   Phase 2: Peer Relay
+   Phase 3: Vote Matrix Construction
+   Phase 4: Fault Analysis (Column Majority Vote)
+   Phase 5: Consensus
+   ---------------------------------------------------------- */
+async function runAlgo(){
+  if(running||!nodes.length) return;
+  running=true; setBtns(false);
+  document.getElementById('result').style.display='none';
+  const faults=nodes.filter(n=>n.state==='faulty').length;
+  const maxF=Math.floor(nodes.length/3);
+  log('info','— Lamport Byzantine Agreement —');
+  log('info','Nodes: '+nodes.length+', Faulty: '+faults+', Max tolerable: '+maxF);
+  if(faults>maxF) log('warn','Exceeds f < n/3 — consensus may fail');
+  const D=getDelay();
+
+  // Phase 1 — Commander Broadcast
+  setPhase(1); setOvl('Phase 1 — Commander broadcast');
+  log('info','[Phase 1] Commander Node 0 broadcasting...');
+  const coord=nodes[0];
+  for(const n of nodes){
+    if(n.id===0) continue;
+    addPkt(coord,n,'#378ADD',false); await wait(D*.1);
+  }
+  await wait(D);
+
+  // Phase 2 — Peer Relay
+  setPhase(2); setOvl('Phase 2 — Peer relay');
+  log('info','[Phase 2] Lieutenants relaying to all peers...');
+  for(const s of nodes){
+    if(s.id===0) continue;
+    for(const r of nodes){
+      if(r.id===s.id||r.id===0) continue;
+      addPkt(s,r,s.state==='faulty'?'#E24B4A88':'#1D9E7566',true);
+    }
+    await wait(D*.07);
+  }
+  await wait(D);
+
+  // Phase 3 — Vote Matrix Construction
+  setPhase(3); setOvl('Phase 3 — Building vote matrix');
+  log('info','[Phase 3] Building vote matrix...');
+  const N=nodes.length, M=[];
+  for(let i=0;i<N;i++){
+    M[i]=[];
+    for(let j=0;j<N;j++){
+      if(i===j) M[i][j]=nodes[i].value===-1?Math.round(Math.random()):nodes[i].value;
+      else if(nodes[j].state==='faulty') M[i][j]=Math.round(Math.random());
+      else M[i][j]=nodes[j].value;
+    }
+  }
+  await wait(D*.6);
+  buildMatrix(M);
+
+  // Phase 4 — Fault Analysis (Column Majority Vote)
+  setPhase(4); setOvl('Phase 4 — Fault analysis');
+  log('info','[Phase 4] Analyzing vote columns...');
+  const detected=[];
+  for(let j=0;j<N;j++){
+    const col=M.map(r=>r[j]);
+    const ones=col.filter(v=>v===1).length, zeros=col.filter(v=>v===0).length;
+    const tot=ones+zeros;
+    if(!tot) continue;
+    if(Math.max(ones,zeros)/tot<0.67){
+      detected.push(j);
+      if(nodes[j].state!=='coord') nodes[j].state='suspect';
+      log('warn','Node '+j+' flagged as suspect (vote split '+ones+':'+zeros+')');
+    }
+  }
+  nodes.filter(n=>n.state==='faulty').forEach(n=>{
+    if(!detected.includes(n.id)) detected.push(n.id);
+    log('error','Node '+n.id+' confirmed Byzantine');
+  });
+  if(!detected.length) log('ok','No Byzantine nodes detected — network is clean');
+  await wait(D*.5);
+  updateList(); updateStats();
+
+  // Phase 5 — Consensus
+  setPhase(5); setOvl('Phase 5 — Consensus');
+  const safe=nodes.filter(n=>n.state==='safe'||n.state==='coord');
+  const cons=safe.filter(n=>n.value===1).length>=Math.ceil(safe.length/2)?1:0;
+  for(let i=0;i<safe.length;i++)
+    for(let j=i+1;j<safe.length;j++)
+      addPkt(safe[i],safe[j],'#1D9E75',false);
+  log('ok','Detection complete');
+  log('ok','Byzantine nodes: ['+(detected.length?detected.join(', '):'none')+']');
+  log('ok',safe.length+' safe nodes reached consensus = '+cons);
+  const res=document.getElementById('result');
+  res.style.display='block';
+  res.textContent=detected.length
+    ?'Consensus = '+cons+' · Byzantine nodes detected: ['+detected.join(', ')+']'
+    :'Consensus = '+cons+' · All nodes safe · Agreement reached';
+  await wait(D);
+  running=false; setBtns(true);
+  setOvl('Complete — reset to run again');
+}
+
+/* ----------------------------------------------------------
+   SECTION: Packet Animation Helper
+   ---------------------------------------------------------- */
+function addPkt(f,t,color,small){
+  packets.push({sx:f.x,sy:f.y,dx:t.x-f.x,dy:t.y-f.y,p:0,color,small,spd:.02+Math.random()*.01});
+}
+
+/* ----------------------------------------------------------
+   SECTION: Animation Loop (Canvas Render)
+   ---------------------------------------------------------- */
+function loop(){
+  rafId=requestAnimationFrame(loop);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!nodes.length) return;
+
+  // Draw edges
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j];
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(136,135,128,0.18)'; ctx.lineWidth=1; ctx.stroke();
+    }
+  }
+
+  // Draw packets
+  packets=packets.filter(pk=>pk.p<1);
+  for(const pk of packets){
+    pk.p+=pk.spd;
+    const px=pk.sx+pk.dx*pk.p, py=pk.sy+pk.dy*pk.p;
+    const al=Math.sin(pk.p*Math.PI);
+    ctx.globalAlpha=al*.85;
+    ctx.beginPath(); ctx.arc(px,py,pk.small?3:5,0,Math.PI*2);
+    ctx.fillStyle=pk.color; ctx.fill();
+    ctx.globalAlpha=1;
+  }
+
+  // Draw nodes
+  const now=Date.now()/1000;
+  for(const n of nodes){
+    const col=ncol(n.state);
+    const base=n.state==='coord'?22:17;
+
+    if(n.state==='faulty'||n.state==='suspect'){
+      const pr=base+6+3*Math.sin(now*3+n.id);
+      ctx.beginPath(); ctx.arc(n.x,n.y,pr,0,Math.PI*2);
+      ctx.strokeStyle=col+'44'; ctx.lineWidth=1.5; ctx.stroke();
+    }
+
+    ctx.beginPath(); ctx.arc(n.x,n.y,base,0,Math.PI*2);
+    ctx.fillStyle=col+'22'; ctx.fill();
+    ctx.strokeStyle=col; ctx.lineWidth=n.state==='coord'?2.5:1.5; ctx.stroke();
+
+    ctx.fillStyle=col;
+    ctx.font='bold '+(n.state==='coord'?12:11)+'px var(--font-sans)';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('N'+n.id, n.x, n.y);
+
+    ctx.font='10px var(--font-sans)';
+    ctx.fillStyle=n.state==='faulty'?'#A32D2D':'var(--color-text-secondary)';
+    ctx.fillText(n.value===-1?'BYZ':'v:'+n.value, n.x, n.y+base+13);
+
+    if(selNode===n.id){
+      ctx.beginPath(); ctx.arc(n.x,n.y,base+8,0,Math.PI*2);
+      ctx.strokeStyle=col+'88'; ctx.lineWidth=1;
+      ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+}
+
+/* ----------------------------------------------------------
+   SECTION: Color Helper
+   ---------------------------------------------------------- */
+function ncol(s){
+  return{safe:'#1D9E75',faulty:'#E24B4A',suspect:'#BA7517',coord:'#378ADD'}[s]||'#888';
+}
+
+/* ----------------------------------------------------------
+   SECTION: Vote Matrix Renderer
+   ---------------------------------------------------------- */
+function buildMatrix(M){
+  const N=nodes.length;
+  let h='<div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500">Vote matrix</div>';
+  h+='<div class="mtbl-wrap"><table class="mtbl"><thead><tr><th>↓\\→</th>';
+  for(let j=0;j<N;j++) h+='<th style="color:'+ncol(nodes[j].state)+'">N'+j+'</th>';
+  h+='</tr></thead><tbody>';
+  for(let i=0;i<N;i++){
+    h+='<tr><th style="color:'+ncol(nodes[i].state)+'">N'+i+'</th>';
+    for(let j=0;j<N;j++){
+      let cls=i===j?'self':(nodes[j].state==='faulty'?'conf':'ok');
+      h+='<td class="'+cls+'">'+M[i][j]+'</td>';
+    }
+    h+='</tr>';
+  }
+  h+='</tbody></table></div>';
+  document.getElementById('matrixWrap').innerHTML=h;
+}
+
+/* ----------------------------------------------------------
+   SECTION: UI State Updaters
+   ---------------------------------------------------------- */
+function updateList(){
+  const el=document.getElementById('nodeList');
+  el.innerHTML='';
+  for(const n of nodes){
+    const d=document.createElement('div');
+    d.className='node-row'+(selNode===n.id?' sel':'');
+    d.innerHTML='<div class="dot '+n.state+'"></div><span class="nr-name">Node '+n.id+(n.id===0?' ★':'')+'</span><span class="badge '+n.state+'">'+cap(n.state)+'</span>';
+    d.onclick=()=>{selNode=n.id;updateList();};
+    el.appendChild(d);
+  }
+}
+
+function updateStats(){
+  const f=nodes.filter(n=>n.state==='faulty'||n.state==='suspect').length;
+  const s=nodes.filter(n=>n.state==='safe'||n.state==='coord').length;
+  document.getElementById('sTotal').textContent=nodes.length||'—';
+  document.getElementById('sFaulty').textContent=nodes.length?f:'—';
+  document.getElementById('sSafe').textContent=nodes.length?s:'—';
+  document.getElementById('sPhase').textContent=phaseNum;
+}
+
+const PNAMES=['Idle','Broadcast','Relay','Vote matrix','Analysis','Consensus'];
+function setPhase(p){
+  phaseNum=p;
+  document.getElementById('pBar').style.width=(p/5*100)+'%';
+  document.getElementById('pName').textContent=PNAMES[p]||'';
+  updateStats();
+}
+
+function setOvl(t){document.getElementById('overlay').textContent=t;}
+function setBtns(on){['btnF','btnR','btnRst'].forEach(id=>document.getElementById(id).disabled=!on);}
+
+/* ----------------------------------------------------------
+   SECTION: Logging Utilities
+   ---------------------------------------------------------- */
+function log(type,msg){
+  const el=document.getElementById('logEl');
+  const ts=new Date().toLocaleTimeString('en',{hour12:false});
+  const d=document.createElement('div');
+  d.className='log-entry '+type;
+  d.innerHTML='<span class="log-ts">'+ts+'</span>'+msg;
+  el.appendChild(d);
+  el.parentElement.scrollTop=el.parentElement.scrollHeight;
+}
+function clearLog(){document.getElementById('logEl').innerHTML='';}
+
+/* ----------------------------------------------------------
+   SECTION: General Utilities
+   ---------------------------------------------------------- */
+function getDelay(){const s=parseInt(document.getElementById('spd').value);return[2200,1500,900,500,220][s-1];}
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ----------------------------------------------------------
+   SECTION: Canvas Event Listeners (Tooltip & Node Selection)
+   ---------------------------------------------------------- */
+cv.addEventListener('mousemove',e=>{
+  const rc=cv.getBoundingClientRect();
+  const mx=e.clientX-rc.left,my=e.clientY-rc.top;
+  const tt=document.getElementById('tt');
+  let hit=null;
+  for(const n of nodes){if(Math.hypot(mx-n.x,my-n.y)<26){hit=n;break;}}
+  if(hit){
+    tt.style.display='block';
+    let lx=mx+16, ly=my-10;
+    if(lx+160>cv.width) lx=mx-170;
+    tt.style.left=lx+'px'; tt.style.top=ly+'px';
+    document.getElementById('ttH').textContent='Node '+hit.id+(hit.id===0?' (Commander)':'');
+    document.getElementById('ttB').innerHTML=
+      'State: <b>'+cap(hit.state)+'</b><br>'+
+      'Value: '+(hit.value===-1?'Byzantine (random)':hit.value)+'<br>'+
+      'Role: '+(hit.id===0?'Commander':'Lieutenant');
+  } else {tt.style.display='none';}
+});
+cv.addEventListener('mouseleave',()=>document.getElementById('tt').style.display='none');
+cv.addEventListener('click',e=>{
+  const rc=cv.getBoundingClientRect();
+  const mx=e.clientX-rc.left,my=e.clientY-rc.top;
+  for(const n of nodes){if(Math.hypot(mx-n.x,my-n.y)<26){selNode=n.id;updateList();break;}}
+});
+
+/* ----------------------------------------------------------
+   SECTION: Window Resize Listener
+   ---------------------------------------------------------- */
+window.addEventListener('resize',()=>{resizeCv();});
+
+/* ----------------------------------------------------------
+   SECTION: Initialization on Load
+   ---------------------------------------------------------- */
+log('info','Simulator ready');
+log('info','Set node count → Initialize → Inject fault → Run Lamport');
+updateStats();
+resizeCv();
+rafId=requestAnimationFrame(loop);
+
+</script>
